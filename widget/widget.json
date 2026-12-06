@@ -1,0 +1,170 @@
+{
+  "width": 400,
+  "height": 160,
+  "settings": [
+    { "key": "title", "type": "text", "label": "Title on screen", "default": "Giveaway", "section": "Giveaway" },
+    {
+      "key": "keyword",
+      "type": "text",
+      "label": "Keyword viewers type to enter",
+      "default": "!join",
+      "help": "You can also set it when you start: type !gstart pizza in chat to use pizza as the keyword.",
+      "section": "Giveaway"
+    },
+    {
+      "key": "enforce",
+      "type": "toggle",
+      "label": "Require minimum watchtime",
+      "default": true,
+      "section": "Giveaway"
+    },
+    {
+      "key": "min_hours",
+      "type": "number",
+      "label": "Minimum watchtime (hours)",
+      "default": 10,
+      "min": 0,
+      "max": 200,
+      "step": 0.5,
+      "section": "Giveaway",
+      "show_if": { "key": "enforce", "equals": true }
+    },
+    {
+      "key": "duration_min",
+      "type": "number",
+      "label": "Close entries automatically after (minutes)",
+      "default": 0,
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "help": "0 = stay open until you close it or pick a winner.",
+      "section": "Giveaway"
+    },
+    {
+      "key": "mods_control",
+      "type": "toggle",
+      "label": "Let moderators use the !g commands",
+      "default": true,
+      "section": "Giveaway"
+    },
+    {
+      "key": "blocked",
+      "type": "text",
+      "label": "Never let these accounts enter",
+      "default": "KickBot, BotRix, Kicklet",
+      "help": "Usernames, separated by commas. Bots belong here. They also don't earn watchtime.",
+      "section": "Giveaway"
+    },
+    {
+      "key": "announce_start",
+      "type": "toggle",
+      "label": "Post in chat when a giveaway opens",
+      "default": true,
+      "section": "Chat messages"
+    },
+    {
+      "key": "announce_winner",
+      "type": "toggle",
+      "label": "Post the winner in chat",
+      "default": true,
+      "section": "Chat messages"
+    },
+    {
+      "key": "wt_source",
+      "type": "select",
+      "label": "Whose watchtime counts",
+      "default": "BotRix",
+      "options": ["BotRix", "Highest of BotRix and Kicklet", "Kicklet", "Counted by this widget"],
+      "help": "When a viewer types the watchtime command, the widget reads the bots' answers in chat and remembers them.",
+      "section": "Watchtime"
+    },
+    {
+      "key": "wt_cmd",
+      "type": "text",
+      "label": "Command viewers type to check watchtime",
+      "default": "!watchtime",
+      "section": "Watchtime",
+      "show_if": { "key": "wt_source", "in": ["Highest of BotRix and Kicklet", "BotRix", "Kicklet"] }
+    },
+    {
+      "key": "remind_unknown",
+      "type": "toggle",
+      "label": "Remind entrants with unknown watchtime to type the command once",
+      "default": true,
+      "help": "KickBot tags them in one message, at most every 30 seconds. Viewers the widget already knows are never asked.",
+      "section": "Watchtime",
+      "show_if": { "key": "wt_source", "in": ["Highest of BotRix and Kicklet", "BotRix", "Kicklet"] }
+    },
+    {
+      "key": "active_window",
+      "type": "number",
+      "label": "Count a viewer as watching for (minutes) after each chat message",
+      "default": 15,
+      "min": 5,
+      "max": 60,
+      "step": 5,
+      "help": "Each chat message counts as this many minutes of watching, while you're live.",
+      "section": "Watchtime",
+      "show_if": { "key": "wt_source", "equals": "Counted by this widget" }
+    },
+    {
+      "key": "hours_reply",
+      "type": "toggle",
+      "label": "Answer a command with the widget's own count",
+      "default": false,
+      "section": "Watchtime",
+      "show_if": { "key": "wt_source", "equals": "Counted by this widget" }
+    },
+    {
+      "key": "hours_cmd",
+      "type": "text",
+      "label": "That command",
+      "default": "!hours",
+      "section": "Watchtime",
+      "show_if": { "key": "hours_reply", "equals": true }
+    },
+    { "key": "accent", "type": "color", "label": "Accent color", "default": "#39DB8F", "section": "Look" },
+    { "key": "text_color", "type": "color", "label": "Text color", "default": "#FFFFFF", "section": "Look" },
+    { "key": "panel_color", "type": "color", "label": "Panel color", "default": "#002B21", "section": "Look" },
+    {
+      "key": "panel_opacity",
+      "type": "number",
+      "label": "Panel opacity (%)",
+      "default": 100,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "section": "Look"
+    },
+    { "key": "font", "type": "font", "label": "Font", "default": "Inter", "section": "Look" }
+  ],
+  "saved_data": [
+    {
+      "key": "giveaway",
+      "label": "Current giveaway",
+      "type": "json",
+      "help": "The giveaway on screen now: its keyword, entries and winners."
+    },
+    {
+      "key": "botwatch",
+      "label": "Watchtime from BotRix / Kicklet",
+      "type": "json",
+      "default": {},
+      "help": "Minutes each bot last reported per viewer: b is BotRix, k is Kicklet."
+    },
+    {
+      "key": "watch",
+      "label": "Extra watchtime (minutes per viewer)",
+      "type": "json",
+      "default": {},
+      "help": "The widget's own count. Add someone here (\"name\": 600 is 10 hours) to give them hours by hand."
+    }
+  ],
+  "controls": [
+    { "id": "start", "label": "Start giveaway", "live": true },
+    { "id": "close", "label": "Close entries", "live": true },
+    { "id": "pick", "label": "Pick winner / Reroll", "live": true },
+    { "id": "hide", "label": "End and hide", "live": true },
+    { "id": "reset_watch", "label": "Reset all watchtime", "confirm": true }
+  ]
+}

@@ -1,0 +1,50 @@
+<div id="root" class="wrap hidden">
+  <div class="card" id="card">
+    <header class="head">
+      <span class="title" id="title">Giveaway</span>
+      <span class="meta">
+        <span class="timer" id="timer" hidden></span>
+        <span class="status"><i class="dot"></i><span id="state-text">Open</span></span>
+      </span>
+    </header>
+
+    <div class="body">
+      <section class="view" id="v-idle" hidden>
+        <div class="big">Ready</div>
+        <p class="sub">Type !gstart in chat to open a giveaway.</p>
+      </section>
+
+      <section class="view" id="v-open" hidden>
+        <div class="line">
+          <span class="hint">Type in chat to enter</span>
+          <span class="req" id="req-text"></span>
+        </div>
+        <div class="enter-row">
+          <code class="kw" id="kw">!join</code>
+          <div class="counts">
+            <div><b id="n-entries">0</b><span>entered</span></div>
+            <div id="elig-wrap"><b id="n-eligible">0</b><span>eligible</span></div>
+          </div>
+        </div>
+        <ul class="names" id="names"></ul>
+      </section>
+
+      <section class="view" id="v-closed" hidden>
+        <div class="big" id="closed-big">Entries closed</div>
+        <p class="sub" id="closed-sub"></p>
+      </section>
+
+      <section class="view" id="v-roll" hidden>
+        <p class="hint" id="roll-hint">Drawing a winner</p>
+        <div class="roll" id="roll"></div>
+      </section>
+
+      <section class="view" id="v-win" hidden>
+        <p class="hint accent">Winner</p>
+        <div class="winner" id="win-name"></div>
+        <div class="bar"></div>
+        <p class="sub" id="win-sub"></p>
+      </section>
+    </div>
+  </div>
+</div>

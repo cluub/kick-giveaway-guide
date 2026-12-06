@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kick Giveaway Widget</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* VOICE  everyday handoff: friendly, exact, nothing to decode
+   IDEA   the stream overlay's own panel: same deep green and mint the widget wears on stream
+   PICTURE the real widget running live in a copy of the box under the Bonus Hunt panel, with a fake Kick chat beside it
+   COLOUR deep green ground #04201a, panel green #002b21, mint #39db8f, white ink; one palette in both themes
+   TYPE   Rubik for headings, Inter for text
+   LAYOUT demo stage + chat side by side on a laptop, stacked on a phone; then download, steps, commands, watchtime, help */
+:root{color-scheme:dark;--bg:#04201a;--panel:#002b21;--panel2:#073a2d;--ink:#eef7f3;--muted:#a9c4b9;--line:#1d4a3c;--mint:#39db8f;--slot:#14172f;--frame:#5b6fc0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Inter,system-ui,sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:14px}
+h3{font-size:19px;margin-bottom:10px}
+p{margin:0 0 12px}
+a{color:var(--mint)}
+code,kbd{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.band+.band{border-top:1px solid var(--line)}
+.top{padding-bottom:20px}
+.lede{font-size:18px;color:var(--muted);max-width:62ch;margin-top:14px}
+.links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;font-size:15px}
+.links a{text-decoration:none;border-bottom:1px solid transparent}
+.links a:hover{border-color:var(--mint)}
+.demo{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;padding-top:8px}
+.stage{background:var(--slot);border:3px solid var(--frame);border-radius:6px;padding:clamp(10px,2vw,22px);display:flex;flex-direction:column;justify-content:center;position:relative}
+.screen{position:relative;width:100%;aspect-ratio:5/2}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8d93b8;font-size:15px;padding:12px}
+.cap{margin-top:12px;font-size:13px;color:#a8aed6}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;min-height:330px}
+.chat h3{font-size:15px;padding:10px 14px;margin:0;border-bottom:1px solid var(--line);font-family:Inter,sans-serif}
+.feed{list-style:none;margin:0;padding:10px 14px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-size:14px;overflow:hidden;max-height:260px}
+.feed li{overflow-wrap:anywhere}
+.feed b{font-weight:700}
+.feed .bot b{color:var(--mint)}
+.feed .bot{background:color-mix(in srgb,var(--mint) 9%,transparent);border-radius:4px;padding:4px 6px;margin:0 -6px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--mint)}
+button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--mint);color:#04201a;border-color:var(--mint)}
+.btns .wide{grid-column:1/-1}
+.get{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.dl{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+.dl button{padding-inline:22px}
+.note{font-size:14px;color:var(--muted)}
+.files{margin:0;padding-left:20px}
+.files li{margin-bottom:4px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:6px;margin-top:16px}
+summary{cursor:pointer;padding:12px 14px;font-weight:600}
+.file{border-top:1px solid var(--line);padding:10px 14px}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.fhead button{min-height:36px;font-size:14px}
+pre{margin:0;max-height:220px;overflow:auto;background:#011712;border-radius:4px;padding:10px;font:13px/1.45 ui-monospace,Consolas,monospace;color:#cfe6dc}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 14px 40px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--panel2);border:1px solid var(--mint);color:var(--mint);font:700 14px/26px Inter,sans-serif;text-align:center}
+.big{font-weight:700;color:var(--mint);white-space:nowrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+td:first-child{white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+.card p:last-child{margin:0}
+.callout{background:var(--panel);border-left:4px solid var(--mint);border-radius:4px;padding:14px 16px;margin-top:16px}
+.check{list-style:none;padding:0;margin:0}
+.check li{padding:8px 0 8px 30px;position:relative;border-bottom:1px solid var(--line)}
+.check li::before{content:"";position:absolute;left:2px;top:13px;width:14px;height:14px;border:2px solid var(--mint);border-radius:3px}
+dl.faq dt{font-weight:700;margin-top:14px}
+dl.faq dd{margin:4px 0 0;color:var(--muted)}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:860px){.demo,.get,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.btns{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <h1>Your Kick giveaway widget</h1>
+    <p class="lede">Viewers type a keyword in chat to enter, you draw a winner on stream, and only people with 10+ hours of watchtime can win. It runs through KickBot and fits the empty box under your Bonus Hunt panel.</p>
+    <nav class="links" aria-label="Sections">
+      <a href="#try">Try it</a><a href="#download">Download</a><a href="#setup">Set up</a><a href="#commands">Commands</a><a href="#watchtime">Watchtime</a><a href="#first-time">Before going live</a><a href="#help">Help</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band" id="try" style="padding-top:12px">
+  <div class="wrap demo">
+    <div>
+      <div class="stage">
+        <div class="screen">
+          <div class="empty" id="empty">The widget stays hidden until a giveaway starts.<br>Press “Start giveaway” to see it.</div>
+          <iframe id="demo" src="demo.html" title="Giveaway widget demo"></iframe>
+        </div>
+      </div>
+      <p class="cap">This is the real widget, shown in the same box it fills on your stream. The viewers, chat and watchtime are samples. Five of the eight sample viewers typed <code>!watchtime</code> on an earlier stream, so the widget already knows their hours.</p>
+    </div>
+    <div class="chat">
+      <h3>Chat (demo)</h3>
+      <ul class="feed" id="feed" aria-live="polite"></ul>
+      <div class="btns">
+        <button class="main" id="b-start">Start giveaway</button>
+        <button id="b-join" disabled>A viewer types !join</button>
+        <button id="b-check">A viewer types !watchtime</button>
+        <button id="b-pick" disabled>Pick winner</button>
+        <button id="b-end" disabled>End giveaway</button>
+        <button id="b-auto">Play it all</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="download">
+  <div class="wrap get">
+    <div>
+      <h2>Get the files</h2>
+      <p>One zip with everything KickBot needs. You import it in the next step, so there's no need to unzip it.</p>
+      <div class="dl">
+        <button class="main" id="b-zip">Download giveaway-widget.zip</button>
+        <span class="note" id="zip-msg"></span>
+      </div>
+    </div>
+    <div>
+      <h3>What's inside</h3>
+      <ul class="files">
+        <li><code>widget.json</code> size (400 × 160), settings and control buttons</li>
+        <li><code>index.html</code> and <code>style.css</code> the look</li>
+        <li><code>script.js</code> entries, winner draw, reading BotRix and Kicklet watchtime, chat messages</li>
+      </ul>
+      <details id="copy">
+        <summary>Can't download? Copy each file instead</summary>
+        <div id="filelist"></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="setup">
+  <div class="wrap">
+    <h2>Set it up (about 5 minutes, on a computer)</h2>
+    <div class="two">
+      <div>
+        <h3>1. Create it in KickBot</h3>
+        <ol class="steps">
+          <li>Type <code>!ping</code> in your Kick chat. KickBot should answer <b>Pong!</b> If it doesn't, make KickBot a moderator first, or it can't post winners.</li>
+          <li>Go to <a href="https://kickbot.com/dashboard/widget-create">kickbot.com/dashboard/widget-create</a> and click <b>Start from code</b>.</li>
+          <li>Choose <b>Files from your computer</b> and pick <code>giveaway-widget.zip</code>.</li>
+          <li>Under <b>Details</b>, name it <b>Giveaway</b>, set the size to <span class="big">400 × 160</span> and click <b>Create widget</b>.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>2. Add it to OBS</h3>
+        <ol class="steps">
+          <li>In KickBot, open <b>Widgets › My widgets › Giveaway</b> and copy the link under <b>Add to OBS</b>.</li>
+          <li>In OBS, click <b>+</b> under <b>Sources</b>, choose <b>Browser</b> and name it <b>Giveaway</b>.</li>
+          <li>Paste the link into <b>URL</b>. Set <b>Width</b> <span class="big">400</span> and <b>Height</b> <span class="big">160</span>.</li>
+          <li>Leave <b>Shutdown source when not visible</b> off, so it keeps reading chat when you switch scenes.</li>
+          <li>Click OK and drag it into the empty box under your Bonus Hunt panel.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="callout">
+      <p><b>Add it once.</b> To show it on other scenes, put it in one scene and add that scene as a source elsewhere. Two copies would both save watchtime and overwrite each other.</p>
+      <p style="margin:0">Keep the OBS link private: anyone with it can load the widget. To make it bigger, change Width and Height in the source properties to the same shape (800 × 320, 600 × 240) and it stays sharp. Don't stretch it on the canvas.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="commands">
+  <div class="wrap">
+    <h2>Running a giveaway</h2>
+    <p>You and your mods run it from chat. The same actions are buttons under <b>Actions</b> on the widget's page in KickBot.</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Type in chat</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td><code>!gstart</code></td><td>Opens entries. The widget appears and KickBot posts how to enter. The default keyword is <code>!join</code>.</td></tr>
+          <tr><td><code>!gstart pizza</code></td><td>Opens entries with <code>pizza</code> as the keyword. Phrases work too: <code>!gstart free spins</code>.</td></tr>
+          <tr><td><code>!gclose</code></td><td>Stops entries. Optional: picking a winner closes them anyway.</td></tr>
+          <tr><td><code>!gpick</code></td><td>Draws a winner from the eligible entries and KickBot congratulates them in chat. Type it again to reroll; past winners can't win twice.</td></tr>
+          <tr><td><code>!gend</code></td><td>Ends the giveaway and hides the widget.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="cards" style="margin-top:18px">
+      <div class="card"><h3>Viewers</h3><p>Type the keyword once to enter. Extra entries don't count. Viewers the widget already knows don't type anything else. New ones get tagged once to type <code>!watchtime</code>.</p></div>
+      <div class="card"><h3>On screen</h3><p>Entry count, how many are eligible and the latest names. Anyone short of 10 hours is greyed out, like <code>3.2/10h</code>. <code>?/10h</code> means the widget doesn't know their hours yet.</p></div>
+      <div class="card"><h3>Safety</h3><p>Only you and your mods can use the <code>!g</code> commands. A second <code>!gstart</code> while entries are open is ignored, so nobody can wipe the entries.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="watchtime">
+  <div class="wrap two">
+    <div>
+      <h2>How watchtime is checked</h2>
+      <p>BotRix doesn't share watchtime with other apps for free, so the widget learns it from chat. Your viewers already type <code>!watchtime</code> now and then, and the widget reads BotRix's answer:</p>
+      <ul>
+        <li>It saves the hours from “@name has watched this channel for 14 h 55 min.” for that viewer. This works any time it's open in OBS, not only during giveaways.</li>
+        <li>It remembers them for good, so regulars just type the keyword. A later check updates their hours.</li>
+        <li>It goes by BotRix's number. To use Kicklet instead, or whichever of the two is higher, change <b>Whose watchtime counts</b> in the settings.</li>
+        <li>It can only hear answers while it's open in OBS, so checks from before you set it up don't count. The first few giveaways will have more unknown names.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>If someone shows ?/10h</h3>
+      <p>The widget hasn't seen their watchtime yet. KickBot tags them once (several names in one message, at most every 30 seconds) asking them to type <code>!watchtime</code>. They turn eligible as soon as BotRix answers, even after entries close, as long as it's before you pick. Each person is tagged at most once per giveaway.</p>
+      <p>If BotRix doesn't answer, it may be on a cooldown. They can try again a bit later.</p>
+      <h3>Giving hours by hand</h3>
+      <p>On the widget's page in KickBot, open <b>Saved data › Extra watchtime</b> and add their Kick name in lowercase with a number of <b>minutes</b> (10 hours is <code>600</code>).</p>
+      <p class="note">“Reset all watchtime” under Actions forgets every saved number, after asking you to confirm. Viewers can check again with <code>!watchtime</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="first-time">
+  <div class="wrap two">
+    <div>
+      <h2>Before your first giveaway</h2>
+      <ul class="check">
+        <li><code>!ping</code> gets a <b>Pong!</b> from KickBot</li>
+        <li>The OBS source is 400 × 160, in the box under Bonus Hunt</li>
+        <li>Type <code>!gstart</code> and have a friend or an alt type <code>!join</code>. KickBot should tag them to type <code>!watchtime</code></li>
+        <li>Once they do, their hours show next to their name on the widget</li>
+        <li>Type <code>!gpick</code>. If they have under 10 hours, turn off <b>Require minimum watchtime</b> for the test</li>
+        <li>Type <code>!gend</code>, and turn the watchtime rule back on if you turned it off</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Settings worth knowing</h3>
+      <p>On the widget's page in KickBot:</p>
+      <ul>
+        <li><b>Keyword</b> (<code>!join</code> by default, or set it each time with <code>!gstart pizza</code>), <b>Minimum watchtime (hours)</b> and <b>Title on screen</b></li>
+        <li><b>Remind entrants with unknown watchtime</b>: turn off to stop KickBot tagging new viewers</li>
+        <li><b>Close entries automatically after</b> adds a countdown (0 means no timer)</li>
+        <li><b>Whose watchtime counts</b>: BotRix (the default), Kicklet, the higher of the two, or the widget's own count from chat activity</li>
+        <li><b>Command viewers type to check watchtime</b>, if yours isn't <code>!watchtime</code></li>
+        <li><b>Never let these accounts enter</b> keeps bots out (KickBot, BotRix and Kicklet by default)</li>
+        <li>Turn the other chat messages on or off: giveaway open, winner</li>
+        <li>Colours, opacity and font. The defaults match the Bonus Hunt panel.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="help">
+  <div class="wrap">
+    <h2>If something's off</h2>
+    <dl class="faq">
+      <dt>Nothing shows in OBS</dt>
+      <dd>That's normal until <code>!gstart</code>. If it still doesn't show, copy the link from KickBot again, paste it into the source, and click <b>Refresh cache of current page</b> in the source properties.</dd>
+      <dt>The commands do nothing</dt>
+      <dd>Only you and your mods can use them, and the widget has to be open in OBS (or a KickBot scene) to hear chat.</dd>
+      <dt>KickBot doesn't post the winner</dt>
+      <dd>Check that KickBot is a moderator (<code>!ping</code>), that <b>Send chat messages</b> is on under Permissions on the widget's page, and that <b>Post the winner in chat</b> is on.</dd>
+      <dt>It says nobody is eligible</dt>
+      <dd>Nobody who entered has 10 hours confirmed yet. Names with <code>?/10h</code> need to type <code>!watchtime</code> once so BotRix can answer for them.</dd>
+      <dt>Someone typed !watchtime but their hours didn't change</dt>
+      <dd>Check that BotRix or Kicklet actually answered (they may be on cooldown), and that the widget was open in OBS at the time. Make sure <b>Shutdown source when not visible</b> is off.</dd>
+      <dt>Something changed in KickBot but not on stream</dt>
+      <dd>Right-click the source in OBS, open Properties and click <b>Refresh cache of current page</b>.</dd>
+    </dl>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Built on KickBot's custom widget system. KickBot's own guide: <a href="https://kickbot.com/docs/getting-started/add-browser-source-obs">Add a KickBot overlay to OBS</a>.</div></footer>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const frame = $('demo');
+  const feed = $('feed');
+  const viewers = [
+    ['Lucky7', '#ff8fb1'], ['SpinQueen', '#8fd3ff'], ['Bob', '#ffd166'], ['xXSlotKingXx', '#b98cf0'],
+    ['MaxBetMike', '#7ee0c3'], ['Carol', '#ffa36c'], ['BonusBuyBen', '#9fb4ff'], ['nina_wins', '#f7a8e0']
+  ];
+  const colorOf = Object.fromEntries(viewers);
+  const mods = { PookiesParadise: '#39db8f' };
+  let state = { status: 'idle', entries: 0, rolling: false };
+  let joinIndex = 0;
+  let auto = false;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Sample answers: [BotRix minutes, Kicklet minutes]. The bots started tracking at different times, so they disagree.
+  const sampleWatch = {
+    Lucky7: [1518, 910], SpinQueen: [846, 790], Bob: [192, 75], xXSlotKingXx: [2460, 2101],
+    MaxBetMike: [510, 488], Carol: [720, 155], BonusBuyBen: [54, 40], nina_wins: [1140, 1003]
+  };
+  // These viewers typed !watchtime on some earlier stream, so the widget already knows their hours.
+  const knownBefore = ['Lucky7', 'Bob', 'xXSlotKingXx', 'MaxBetMike', 'BonusBuyBen'];
+  const known = new Set();
+  const entered = new Set();
+
+  function addLine(name, text, bot) {
+    const li = document.createElement('li');
+    if (bot) li.className = 'bot';
+    const b = document.createElement('b');
+    b.textContent = name + ': ';
+    if (!bot) b.style.color = colorOf[name] || mods[name] || '#fff';
+    li.append(b, document.createTextNode(text));
+    feed.append(li);
+    while (feed.children.length > 9) feed.firstChild.remove();
+  }
+
+  function send(user, text, badges) {
+    addLine(user, text, false);
+    frame.contentWindow?.postMessage({ type: 'chat', user, text, badges: badges || [] }, '*');
+  }
+
+  function botSays(bot, text, replyTo) {
+    addLine(bot, (replyTo ? `(reply to ${replyTo}) ` : '') + text, true);
+    frame.contentWindow?.postMessage({ type: 'chat', user: bot, text, badges: ['bot'], replyTo, replyText: '!watchtime' }, '*');
+  }
+
+  const fmt = (min, spaced) => spaced ? `${Math.floor(min / 60)} h ${min % 60} min` : `${Math.floor(min / 60)}h ${min % 60}m`;
+
+  function sync() {
+    const open = state.status === 'open';
+    const live = state.status !== 'idle';
+    $('b-start').disabled = live || auto;
+    $('b-join').disabled = !open || auto || joinIndex >= viewers.length;
+    $('b-check').disabled = auto || known.size >= viewers.length;
+    $('b-pick').disabled = !live || state.rolling || state.entries === 0 || auto;
+    $('b-end').disabled = !live || auto;
+    $('b-auto').disabled = auto;
+    $('empty').hidden = live;
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.source !== frame.contentWindow || !e.data) return;
+    if (e.data.type === 'state') { seed(); state = e.data; sync(); }
+    if (e.data.type === 'sent') addLine('KickBot', String(e.data.text), true);
+  });
+
+  const start = () => { joinIndex = 0; entered.clear(); send('PookiesParadise', '!gstart', ['broadcaster']); };
+  const pick = () => send('PookiesParadise', '!gpick', ['broadcaster']);
+  const end = () => send('PookiesParadise', '!gend', ['broadcaster']);
+  const join = () => {
+    if (joinIndex >= viewers.length) return;
+    const name = viewers[joinIndex++][0];
+    entered.add(name);
+    send(name, '!join');
+  };
+  // A viewer types !watchtime: Kicklet replies to them and BotRix @-mentions them, like on Kick.
+  // Picks someone who entered without known hours first.
+  async function check(name) {
+    name = name || [...entered].find((n) => !known.has(n)) || viewers.map((v) => v[0]).find((n) => !known.has(n));
+    if (!name) return;
+    const [b, k] = sampleWatch[name];
+    known.add(name);
+    send(name, '!watchtime');
+    sync();
+    await wait(450); botSays('Kicklet', `Your watchtime is ${fmt(k)}`, name);
+    await wait(350); botSays('BotRix', `@${name} has watched this channel for ${fmt(b, true)}.`);
+  }
+
+  // Load the hours the widget would already remember from earlier streams (not shown in the chat).
+  // Runs once, on the widget's first state message, so it's ready to listen.
+  let seeded = false;
+  function seed() {
+    if (seeded) return;
+    seeded = true;
+    for (const name of knownBefore) {
+      known.add(name);
+      frame.contentWindow.postMessage({ type: 'chat', user: 'BotRix', text: `@${name} has watched this channel for ${fmt(sampleWatch[name][0], true)}.`, badges: ['bot'] }, '*');
+    }
+    sync();
+  }
+
+  $('b-start').addEventListener('click', start);
+  $('b-join').addEventListener('click', join);
+  $('b-check').addEventListener('click', () => check());
+  $('b-pick').addEventListener('click', pick);
+  $('b-end').addEventListener('click', end);
+
+  $('b-auto').addEventListener('click', async () => {
+    auto = true; sync();
+    if (state.status !== 'idle') { end(); await wait(700); }
+    start(); await wait(1500);
+    for (let i = 0; i < 5; i++) { join(); await wait(700); }
+    await wait(1500);
+    const unknown = [...entered].find((n) => !known.has(n));
+    if (unknown) { await check(unknown); await wait(900); }
+    pick(); await wait(6500);
+    auto = false; sync();
+  });
+  sync();
+
+  // ---- files: copy blocks and the zip ----
+  const names = ['widget.json', 'index.html', 'style.css', 'script.js'];
+  const texts = {};
+  const list = $('filelist');
+  Promise.all(names.map((n) => fetch('widget/' + n).then((r) => { if (!r.ok) throw new Error(n); return r.text(); })))
+    .then((all) => {
+      names.forEach((n, i) => {
+        texts[n] = all[i];
+        const box = document.createElement('div');
+        box.className = 'file';
+        const head = document.createElement('div');
+        head.className = 'fhead';
+        const label = document.createElement('code');
+        label.textContent = n;
+        const btn = document.createElement('button');
+        btn.textContent = 'Copy';
+        btn.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(texts[n]); btn.textContent = 'Copied'; }
+          catch { btn.textContent = 'Select and copy by hand'; }
+          setTimeout(() => (btn.textContent = 'Copy'), 2000);
+        });
+        head.append(label, btn);
+        const pre = document.createElement('pre');
+        pre.textContent = all[i];
+        box.append(head, pre);
+        list.append(box);
+      });
+    })
+    .catch(() => { list.textContent = 'The files could not be loaded here.'; });
+
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc32 = (u8) => { let c = -1; for (const b of u8) c = crcTable[(c ^ b) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+
+  // A plain (stored, uncompressed) zip: small files, so no compression needed.
+  function makeZip(files) {
+    const enc = new TextEncoder();
+    const chunks = [], central = [];
+    let offset = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+      h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+      h.setUint16(26, name.length, true);
+      chunks.push(h, name, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+      c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+      central.push(c, name);
+      offset += 30 + name.length + data.length;
+    }
+    const size = central.reduce((s, p) => s + p.byteLength, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, size, true); e.setUint32(16, offset, true);
+    return new Blob([...chunks, ...central, e], { type: 'application/zip' });
+  }
+  window.__makeZip = () => makeZip(names.map((n) => ({ name: n, text: texts[n] })));
+
+  const zipBtn = $('b-zip'), zipMsg = $('zip-msg');
+  let downloads = null;
+  // Outside Claude (any normal website), save the zip with a plain browser download.
+  const browserDownloads = {
+    save: async ({ filename, data }) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(data);
+      a.download = filename;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    }
+  };
+  if (window.claude?.use) {
+    window.claude.use('downloads')
+      .then((d) => { downloads = d; if (!d) { zipBtn.hidden = true; zipMsg.textContent = 'Downloads aren’t available in this view. Use “Copy each file” instead.'; $('copy').open = true; } })
+      .catch(() => {});
+  } else {
+    downloads = browserDownloads;
+  }
+  zipBtn.addEventListener('click', async () => {
+    if (!downloads || names.some((n) => !texts[n])) { zipMsg.textContent = 'Still loading, try again in a second.'; return; }
+    try {
+      await downloads.save({ filename: 'giveaway-widget.zip', data: window.__makeZip() });
+      zipMsg.textContent = 'Saved.';
+    } catch (err) {
+      zipMsg.textContent = err && err.code === 'declined' ? 'Download cancelled.' : 'Couldn’t download here. Use “Copy each file” instead.';
+      if (!(err && err.code === 'declined')) $('copy').open = true;
+    }
+  });
+}
+</script>
+</body>
+</html>
